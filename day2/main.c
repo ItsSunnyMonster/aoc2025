@@ -93,10 +93,23 @@ bool shift_and_check(uint8_t step, uint64_t mask, uint8_t digits_len,
   // return true;
 }
 
-bool is_invalid(uint64_t n) {
-  uint64_t bcd = bin2bcd(n);
+bool check_part1_validity(uint64_t bcd, uint8_t digits_len) {
+  // If number of digits is odd, its not possible for it to be something
+  // repeated twice.
+  if ((digits_len & 1) != 0) {
+    return false;
+  }
 
-  uint8_t digits_len = 16 - __builtin_clzll(bcd) / 4;
+  uint64_t lower_half = bcd >> digits_len / 2 * 4;
+
+  if (bcd - lower_half == lower_half << digits_len / 2 * 4) {
+    return true;
+  }
+
+  return false;
+}
+
+bool check_part2_validity(uint64_t bcd, uint8_t digits_len) {
   uint8_t max_step = digits_len / 2;
 
   // // == Lets our for loop know when to stop checking.
@@ -130,18 +143,22 @@ bool is_invalid(uint64_t n) {
   return false;
 }
 
-uint64_t process_range(uint64_t lower, uint64_t higher) {
-  uint64_t accumulator = 0;
-
+void process_range(uint64_t lower, uint64_t higher,
+                   uint64_t *part_1_accumulator, uint64_t *part_2_accumulator) {
   // Inclusive
   for (uint64_t i = lower; i <= higher; i++) {
-    if (is_invalid(i)) {
-      accumulator += i;
-      printf("%llu\n", i);
+    uint64_t bcd = bin2bcd(i);
+
+    uint8_t digits_len = 16 - __builtin_clzll(bcd) / 4;
+
+    if (check_part1_validity(bcd, digits_len)) {
+      *part_1_accumulator += i;
+    }
+
+    if (check_part2_validity(bcd, digits_len)) {
+      *part_2_accumulator += i;
     }
   }
-
-  return accumulator;
 }
 
 void clean_file(char *data, size_t size, int fd) {
@@ -160,7 +177,8 @@ int main(void) {
 
   char *pointer = data;
 
-  uint64_t accumulator = 0;
+  uint64_t part_1_accumulator = 0;
+  uint64_t part_2_accumulator = 0;
 
   // == Parse and call
   while (pointer < fileEnd) {
@@ -169,10 +187,11 @@ int main(void) {
     pointer = numEnd + 1;
     uint64_t higher = strtol(pointer, &numEnd, 10);
     pointer = numEnd + 1;
-    accumulator += process_range(lower, higher);
+    process_range(lower, higher, &part_1_accumulator, &part_2_accumulator);
   }
 
-  printf("Sum of invalid IDs: %llu\n", accumulator);
+  printf("Part 1 Sum: %llu\n", part_1_accumulator);
+  printf("Part 2 Sum: %llu\n", part_2_accumulator);
 
   clean_file(data, size, fd);
 }
