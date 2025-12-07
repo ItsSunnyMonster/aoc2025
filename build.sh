@@ -2,5 +2,5 @@
 
 mkdir -p build
 cd "$1"
-gcc -O0 -Wall -Wextra -o "../build/$1" "main.c"
+gcc -O3 -Wall -Wextra *.c ../common/*.c -o "../build/$1"
 time ../build/$1
