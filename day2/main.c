@@ -74,20 +74,23 @@ uint64_t bin2bcd(uint64_t input) {
 
 bool shift_and_check(uint8_t step, uint64_t mask, uint8_t digits_len,
                      uint64_t bcd) {
+  uint8_t digits_remaining = digits_len;
+
   for (uint8_t shift = step; shift < digits_len; shift += step) {
     uint64_t shifted = bcd >> shift * 4;
     if ((shifted & mask) != (bcd & mask))
       return false; // Not repeating
-    digits_len -= step;
+    digits_remaining -= step;
   }
 
   // We don't shift over completely since it will just give us all 0s.
   // Therefore there will be another step worth of nibbles at the end.
-  digits_len -= step;
+  digits_remaining -= step;
 
   // If after the shifting there are more digits left over, that means it does
   // not repeat.
-  return digits_len == 0;
+  return digits_remaining == 0;
+  // return true;
 }
 
 bool is_invalid(uint64_t n) {
@@ -134,6 +137,7 @@ uint64_t process_range(uint64_t lower, uint64_t higher) {
   for (uint64_t i = lower; i <= higher; i++) {
     if (is_invalid(i)) {
       accumulator += i;
+      printf("%llu\n", i);
     }
   }
 
