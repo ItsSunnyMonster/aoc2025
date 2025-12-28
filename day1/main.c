@@ -1,3 +1,9 @@
+/*
+ * SPDX-FileCopyrightText: 2025 SunnyMonster
+ *
+ * SPDX-License-Identifier: CC0-1.0
+ */
+
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>

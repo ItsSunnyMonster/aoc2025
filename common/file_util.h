@@ -1,3 +1,9 @@
+/*
+ * SPDX-FileCopyrightText: 2025 SunnyMonster
+ *
+ * SPDX-License-Identifier: CC0-1.0
+ */
+
 #ifndef AOC2025_FILE_UTIL_H
 #define AOC2025_FILE_UTIL_H
 
